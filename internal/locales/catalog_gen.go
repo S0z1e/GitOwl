@@ -8087,6 +8087,46 @@ func (msgs Messages) ErrorTerminalFailed() string {
 	return Catalog.Format(msgs.locale, "errorTerminalFailed", nil)
 }
 
+// TerminalTab says "Terminal {number}"
+// in the language the app shows.
+func TerminalTab(number string) string { return In(i18n.Locale()).TerminalTab(number) }
+
+// TerminalTab says "Terminal {number}"
+// in the language of msgs.
+func (msgs Messages) TerminalTab(number string) string {
+	return Catalog.Format(msgs.locale, "terminalTab", map[string]any{"number": number})
+}
+
+// TerminalTabClose says "Close terminal {number}"
+// in the language the app shows.
+func TerminalTabClose(number string) string { return In(i18n.Locale()).TerminalTabClose(number) }
+
+// TerminalTabClose says "Close terminal {number}"
+// in the language of msgs.
+func (msgs Messages) TerminalTabClose(number string) string {
+	return Catalog.Format(msgs.locale, "terminalTabClose", map[string]any{"number": number})
+}
+
+// TerminalNew says "New terminal"
+// in the language the app shows.
+func TerminalNew() string { return In(i18n.Locale()).TerminalNew() }
+
+// TerminalNew says "New terminal"
+// in the language of msgs.
+func (msgs Messages) TerminalNew() string {
+	return Catalog.Format(msgs.locale, "terminalNew", nil)
+}
+
+// TerminalHide says "Hide terminal"
+// in the language the app shows.
+func TerminalHide() string { return In(i18n.Locale()).TerminalHide() }
+
+// TerminalHide says "Hide terminal"
+// in the language of msgs.
+func (msgs Messages) TerminalHide() string {
+	return Catalog.Format(msgs.locale, "terminalHide", nil)
+}
+
 // NavCollapse says "Collapse navigation"
 // in the language the app shows.
 func NavCollapse() string { return In(i18n.Locale()).NavCollapse() }

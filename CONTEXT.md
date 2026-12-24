@@ -95,7 +95,10 @@ _Avoid_: Unstage, cancel all
 
 **Navigation strip**: The navigation column folded to a 48 DIP icon strip in a wide window. It folds with ⌘\ or the chevron at the column head, and stays folded across launches.
 
-**Embedded terminal**: A terminal panel at the bottom of the review area that runs the user's shell in the open worktree. It is opened and closed from the Terminal toolbar button or ⌘⌥T, and its terminal ends when the panel closes or the repository or worktree changes.
+**Embedded terminal**: A terminal panel at the bottom of the review area that runs the user's shell in the open worktree. It is shown and hidden from the Terminal toolbar button or ⌘⌥T, and hiding it keeps its terminals running.
+
+**Terminal tab**: One shell in the embedded terminal, named in the panel's header and closed with its × or ⌘⌥W. ⌘T or the header's + starts another, ⌘⇧[ and ⌘⇧] switch between them, and closing the last tab closes the panel. Tabs share the panel's height. Switching repository or worktree ends every terminal.
+_Avoid_: Terminal session, terminal window
 
 **Embedded editor**: The Diff column switched to editing the selected worktree file in place, with syntax highlighting. ⌘S or Save writes the file back and refreshes the repository. It is opened from a file's double click, the Editor toolbar button or the file menu; the external editor stays in that menu.
 _Avoid_: In-app IDE

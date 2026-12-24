@@ -235,14 +235,15 @@ func TestPaletteOneKeyPressRunsOnce(t *testing.T) {
 	h.u.Do(ActionTerminal)
 	h.u.Do(ActionTerminal)
 	h.tt.Frame()
-	if len(log.made) != 1 || h.u.term.open || !log.made[0].closed {
-		t.Fatalf("after the repeat window: made %d open %v", len(log.made), h.u.term.open)
+	// The second press hides the panel; it does not end or remake the terminal.
+	if len(log.made) != 1 || h.u.term.open || log.made[0].closed {
+		t.Fatalf("after the repeat window: made %d open %v closed %v", len(log.made), h.u.term.open, log.made[0].closed)
 	}
 	h.u.lastActionAt = time.Time{}
 	h.u.Do(ActionTerminal)
 	h.u.Do(ActionTerminal)
 	h.tt.Frame()
-	if len(log.made) != 2 || !h.u.term.open {
+	if len(log.made) != 1 || !h.u.term.open {
 		t.Fatalf("reopen: made %d open %v", len(log.made), h.u.term.open)
 	}
 }

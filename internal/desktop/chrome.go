@@ -192,7 +192,9 @@ func (u *UI) Chrome(c *ui.Context) {
 
 // chromeShortcuts registers the seven command-palette shortcuts, ⌘K, ⌘\,
 // which folds the navigation column, and ⌘S, which saves the embedded
-// editor. Close repository, ⌘O, ⌘F and printed popover keys are not bound.
+// editor. ⌘T makes a terminal tab, and while the terminal shows, ⌘⇧[ / ⌘⇧]
+// cycle its tabs and ⌘⌥W closes the active one. Close repository, ⌘O, ⌘F and
+// printed popover keys are not bound.
 func (u *UI) chromeShortcuts(c *ui.Context) {
 	if c.Shortcut(ui.Cmd, ui.KeyK) {
 		u.togglePalette()
@@ -212,6 +214,24 @@ func (u *UI) chromeShortcuts(c *ui.Context) {
 			u.movePalette(1)
 		}
 		return
+	}
+	if c.Shortcut(ui.Cmd, ui.KeyT) {
+		u.newTerminalTab()
+		return
+	}
+	if u.term.open {
+		if c.Shortcut(ui.Cmd|ui.Shift, ui.KeyBracketLeft) {
+			u.cycleTerminalTab(-1)
+			return
+		}
+		if c.Shortcut(ui.Cmd|ui.Shift, ui.KeyBracketRight) {
+			u.cycleTerminalTab(1)
+			return
+		}
+		if c.Shortcut(ui.Cmd|ui.Alt, ui.KeyW) {
+			u.closeTerminalTab()
+			return
+		}
 	}
 	if u.chromeNavInline() && c.Shortcut(ui.Cmd, ui.KeyBackslash) {
 		u.toggleNav()
@@ -307,6 +327,9 @@ func (u *UI) chromeToolbarActions(c *ui.Context, tk kitTokens) {
 		}
 		chromeSegDivider(c, tk)
 		term := chromeToolButtonSeg(c, designicons.Terminal(), u.t("kitTerminal"), tk, iconOnly, false, "", true, false)
+		if u.term.open {
+			term.Background(tk.sel) // the terminal is showing
+		}
 		u.chromeMarkFocus(term)
 		if term.Clicked() {
 			u.Do(ActionTerminal)

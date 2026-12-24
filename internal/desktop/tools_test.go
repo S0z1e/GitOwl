@@ -49,7 +49,7 @@ func TestOpenWorktreeInTools(t *testing.T) {
 	h.open(dir)
 	h.u.term.start = (&terminalLog{}).start
 	h.click("Terminal")
-	if !h.u.term.open || h.u.term.session == nil {
+	if !h.u.term.open || h.u.term.activeSession() == nil {
 		t.Fatalf("Terminal did not open the panel: %+v", h.u.term)
 	}
 	h.click("Finder")

@@ -239,7 +239,7 @@ func TestChromeEditorTerminalFinderActOnWorktree(t *testing.T) {
 	h, l, dir := chromeLaunchRepo(t, 1280, 800)
 	h.u.term.start = (&terminalLog{}).start
 	h.click("Terminal")
-	if !h.u.term.open || h.u.term.session == nil {
+	if !h.u.term.open || h.u.term.activeSession() == nil {
 		t.Fatalf("Terminal did not open the panel: %+v", h.u.term)
 	}
 	h.click("Finder")
