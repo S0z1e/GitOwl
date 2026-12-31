@@ -1,7 +1,7 @@
 {
   "name": "GitOwl",
   "identifier": "dev.gitowl.app",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "main": "./cmd/gitowl",
   "out": "dist",
   "macos": {
