@@ -60,6 +60,9 @@ type terminalTab struct {
 
 // terminalGroup is the terminals of one worktree, keyed by its root.
 type terminalGroup struct {
+	// common is the shared Git directory of the repository this worktree
+	// belongs to; every worktree of one repository has the same value.
+	common string
 	tabs   []terminalTab
 	active int
 }
@@ -120,9 +123,9 @@ func (p *terminalPanel) groupFor(root string) *terminalGroup {
 	return p.groups[root]
 }
 
-// ensureGroup returns the terminals of the worktree at root, making its
-// group when it has none yet.
-func (p *terminalPanel) ensureGroup(root string) *terminalGroup {
+// ensureGroup returns the terminals of the worktree at root of the
+// repository identified by common, making its group when it has none yet.
+func (p *terminalPanel) ensureGroup(root, common string) *terminalGroup {
 	if p.groups == nil {
 		p.groups = make(map[string]*terminalGroup)
 	}
@@ -130,6 +133,9 @@ func (p *terminalPanel) ensureGroup(root string) *terminalGroup {
 	if g == nil {
 		g = &terminalGroup{}
 		p.groups[root] = g
+	}
+	if common != "" {
+		g.common = common
 	}
 	return g
 }
@@ -187,8 +193,9 @@ func (p *terminalPanel) activateMostRecent() {
 	p.touchActive()
 }
 
-// openTab starts a terminal in dir and makes it the active tab.
-func (p *terminalPanel) openTab(dir string) error {
+// openTab starts a terminal in dir for the repository identified by common
+// and makes it the active tab.
+func (p *terminalPanel) openTab(dir, common string) error {
 	start := p.start
 	if start == nil {
 		start = startTerminal
@@ -197,7 +204,7 @@ func (p *terminalPanel) openTab(dir string) error {
 	if err != nil {
 		return err
 	}
-	g := p.ensureGroup(p.currentWorktree)
+	g := p.ensureGroup(p.currentWorktree, common)
 	g.tabs = append(g.tabs, terminalTab{session: s, lastUsed: p.stamp()})
 	g.active, p.focus, p.reveal = len(g.tabs)-1, true, true
 	return nil
@@ -274,6 +281,21 @@ func (p *terminalPanel) closeWorktree(root string) {
 	}
 }
 
+// closeRepository ends every terminal of the repository identified by
+// common across all its worktrees, and hides the panel when the worktree
+// it shows has no terminals left. Other repositories' terminals stay
+// running.
+func (p *terminalPanel) closeRepository(common string) {
+	for root, g := range p.groups {
+		if g.common == common {
+			p.closeGroup(root, g)
+		}
+	}
+	if p.group() == nil {
+		p.hidePanel()
+	}
+}
+
 // shutdown ends every terminal in every worktree, as when the app quits.
 func (p *terminalPanel) shutdown() {
 	for root, g := range p.groups {
@@ -326,7 +348,7 @@ func (u *UI) newTerminalTab() {
 	}
 	p := u.openWorktreeTerminals()
 	p.open, p.focus = true, true
-	if err := p.openTab(u.worktreePath("")); err != nil {
+	if err := p.openTab(u.worktreePath(""), u.repo.Common()); err != nil {
 		if p.tabCount() == 0 {
 			p.hidePanel()
 		}

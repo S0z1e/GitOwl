@@ -140,9 +140,9 @@ func (u *UI) closeBlock() string {
 
 // CloseRepository returns to the welcome screen. GitOwl stays open and the
 // repository is left as it is; this run keeps the worktree's words and
-// position for when it opens again, and ends only this worktree's
-// terminals. Reads, opens and drafts in flight are cancelled or their
-// results dropped.
+// position for when it opens again, and ends the terminals of every
+// worktree of this repository. Reads, opens and drafts in flight are
+// cancelled or their results dropped.
 func (u *UI) CloseRepository() {
 	if u.closeBlock() != "" {
 		return
@@ -152,7 +152,7 @@ func (u *UI) CloseRepository() {
 	u.openSeq++
 	u.opening = false
 	if u.repo != nil {
-		u.term.closeWorktree(u.repo.Root())
+		u.term.closeRepository(u.repo.Common())
 	}
 	u.resetRepositoryState()
 	u.repo, u.snap, u.notice, u.loading = nil, workflow.Snapshot{}, nil, 0

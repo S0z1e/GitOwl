@@ -317,6 +317,53 @@ func TestChromeTerminalRemoveWorktreeEndsItsTerminals(t *testing.T) {
 	}
 }
 
+func TestChromeTerminalCloseRepositoryEndsAllWorktreesOfTheRepository(t *testing.T) {
+	h, main := chromeRepo(t, 1280, 800)
+	log := &terminalLog{}
+	h.u.term.start = log.start
+	h.click("Terminal") // main
+
+	base, _ := filepath.EvalSymlinks(t.TempDir())
+	linked := filepath.Join(base, "linked")
+	h.Git(main, "worktree", "add", "-q", "-b", "side", linked)
+	h.open(linked)
+	h.u.lastActionAt = time.Time{}
+	h.click("Terminal") // linked
+	if len(log.made) != 2 || log.made[1].dir != linked {
+		t.Fatalf("linked worktree sessions: %+v", log.made)
+	}
+
+	other := h.Repo()
+	h.open(other)
+	h.u.lastActionAt = time.Time{}
+	h.click("Terminal") // another repository
+	if len(log.made) != 3 || log.made[2].dir != other {
+		t.Fatalf("other repository sessions: %+v", log.made)
+	}
+
+	h.open(main)
+	h.u.CloseRepository()
+	h.tt.Frame()
+	if !log.made[0].closed || !log.made[1].closed || log.made[2].closed || h.u.term.open || h.u.term.activeSession() != nil {
+		t.Fatalf("closing the repository: open %v closed %v %v %v", h.u.term.open, log.made[0].closed, log.made[1].closed, log.made[2].closed)
+	}
+	if h.u.term.groupFor(main) != nil || h.u.term.groupFor(linked) != nil {
+		t.Fatal("a worktree terminal group survived closing its repository")
+	}
+
+	// The other repository's terminal survived; reopening that repository
+	// and showing the panel reuses it instead of starting another.
+	h.open(other)
+	if h.u.term.open {
+		t.Fatal("opening a repository opened the panel on its own")
+	}
+	h.u.lastActionAt = time.Time{}
+	h.click("Terminal")
+	if !h.u.term.open || len(log.made) != 3 || h.u.term.activeSession() != log.made[2] || log.made[2].closed {
+		t.Fatalf("reopening the other repository: open %v made %d", h.u.term.open, len(log.made))
+	}
+}
+
 func TestChromeTerminalFocusOnContentMakesTabMostRecentlyActive(t *testing.T) {
 	h, dirA := chromeRepo(t, 1280, 800)
 	log := &terminalLog{}
